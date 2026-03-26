@@ -1,0 +1,24 @@
+module cntrStage
+  #(parameter cntr_bits_p = 16,    // number of bits in the counter
+    parameter cntr_tc_p   = 49999) (  // counter terminal count
+  input  clk_i,       // positive edge triggered clock     
+  input  enable_i,    // synchronous active high enable
+  output term_cnt_o,  // set during terminal count
+  output [cntr_bits_p-1:0] count_o ); // count value
+
+  reg [cntr_bits_p-1:0] count_r;    // count register
+
+  always @(posedge clk_i) begin
+	if (enable_i) begin
+      if (count_r == cntr_tc_p)
+        count_r <= 0;            // enabled & at tc, wrap to 0
+      else
+        count_r <= count_r + 1;  // enabled & not TC, increment
+    end
+  end
+
+  // set outputs from registers used in the always block
+  assign count_o = count_r;
+  assign term_cnt_o = (count_r == cntr_tc_p);
+
+endmodule
